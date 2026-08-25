@@ -27,6 +27,9 @@ async function body(response: Response) {
 }
 
 async function main() {
+  const publicJobsScanRoute = readFileSync("app/api/jobs/scan/route.ts", "utf8");
+  assert.match(publicJobsScanRoute, /export const maxDuration = 180;/);
+
   const sourceScanRoute = readFileSync("app/api/jobs/source-scan/route.ts", "utf8");
   assert.match(sourceScanRoute, /export const maxDuration = 180;/);
 
