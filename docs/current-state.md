@@ -1,5 +1,36 @@
 # Current State
 
+## Aug 29, 2026: JOB-041 scan timeout fixed; QA agents now execute and verify fixes
+
+JOB-041 contained two production scan attempts that exceeded the route's 60-second public runtime
+limit and returned HTTP 504. App commit `f0d70cc` raised the route budget and is deployed as
+`dpl_8ViPGpQPgc9j94AT3aaBjfsQvYxd`. A fresh authenticated production-browser run completed with
+HTTP 200, persisted 75 results for the same disposable account, rendered all 75 before and after
+reload, and completed disposable-data cleanup. JOB-041 was subsequently closed through its scoped
+Telegram status action with `close_reason: owner_closed`; the ticket history remains available.
+
+The QA relay failure was independent of the scan bug. Claude's installed worker configuration
+pointed to a deleted extension executable and an inactive localhost relay. Provider readiness was
+not checked at the executor layer, the production project exposed only Codex, and the task contract
+could accept diagnosis-only, zero-diff completion. Relay commits `06def21` and `784df57` repaired the
+worker configuration and generated installers, added provider-specific executable readiness,
+required actual implementation plus verification, rejected zero-diff completion, restricted the
+Claude worker environment and tools, added offline queue expiry receipts, added a real disposable
+two-provider acceptance harness, and allowed expired resolved-ticket actions to be refreshed with
+`/status TICKET`.
+
+Production now reports both Claude and Codex connected and ready. The disposable acceptance run
+proved actual edits, independent tests, lifecycle receipts, review discard, clean workspaces, and
+temp cleanup for both providers. The relay suite passed 617 tests with 9 skips and no failures; the
+installer suite passed 609 tests with 9 skips and no failures. The current production relay commit
+is `784df57`. The installer repository has matching local commits `54b5e0c` and `b7fa524` but no
+remote, so it is clean locally but cannot be pushed. The relay's unrelated existing untracked
+`data/backups/` and `scripts/resend-notification.js` were preserved.
+
+No product implementation is in flight. A local production-verifier run cannot perform six
+storage-identity comparisons because the local app environment does not contain the production
+database URL; this is an environment limitation, not evidence of a production database failure.
+
 ## 2026-08-18 - Generic-role industry validation deployed as matcher v6 (Codex)
 
 The reported scan failure was reproduced against the current production pool. Saved generic titles

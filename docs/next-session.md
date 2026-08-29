@@ -1,3 +1,58 @@
+# Next Session: 2026-08-29 JOB-041 and QA Execution Recovery
+
+_Updated Aug 29, 2026. Read `AGENTS.md` and follow the Session Start Protocol in
+`docs/project-operating-state.md` before taking any action._
+
+## Active handoff: JOB-041 is fixed and closed; Claude and Codex execution are operational
+
+JOB-041 was caused by two production `POST /api/jobs/scan` requests reaching the public 60-second
+runtime limit and returning HTTP 504. App commit `f0d70cc` extends the scan route budget and is live
+in Vercel deployment `dpl_8ViPGpQPgc9j94AT3aaBjfsQvYxd`. A fresh authenticated production-browser
+journey returned HTTP 200, persisted 75 results for the disposable account, rendered all 75 before
+and after reload, and removed the disposable data afterward.
+
+The separate QA execution failure was also corrected. The installed Claude worker referenced a
+deleted Claude extension binary and a local relay URL with no listener, while production exposed no
+Claude route. The task packet also described owner-routed work as investigation and allowed a worker
+to report completion with no changed files. Relay commits `06def21` and `784df57` now provide:
+
+- production-connected Claude and Codex workers with provider-specific readiness after workspace,
+  dependency, executor, and authentication preflight;
+- provider buttons only when that provider is ready;
+- an explicit implement-and-verify task contract, with zero-diff completion rejected;
+- a restricted Claude tool set and isolated worker home;
+- an offline-provider queue timeout with a visible failure receipt;
+- scoped `/status TICKET` action refresh so an expired resolved-ticket approval can be renewed;
+- a disposable acceptance command that exercises the real action router, provider queues, model
+  edits, independent tests, lifecycle receipts, review discard, workspace cleanup, and temp cleanup.
+
+The production relay deployment for `784df57` succeeded. Both Claude and Codex report connected and
+ready. The real disposable acceptance run passed for both providers with actual file edits, diff
+fingerprints, independent `node:test` verification, queued/claimed/running/completed receipts, and
+successful discard cleanup. The relay suite passed 617 tests with 9 skips and no failures. The
+factory suite passed 609 tests with 9 skips and no failures.
+
+JOB-041 was then refreshed through its scoped Telegram `/status JOB-041` controls and closed with
+`close_reason: owner_closed`. Its event history remains preserved. It is no longer in the active QA
+backlog.
+
+The reusable installer copy in `/Users/randallfransen/Sites/QA-AGENT` contains the same fixes in
+local commits `54b5e0c` and `b7fa524`, but that repository has no Git remote, so those commits cannot
+be pushed. The relay repository has two unrelated pre-existing untracked paths, `data/backups/` and
+`scripts/resend-notification.js`; they were deliberately preserved and were not included in the QA
+fixes.
+
+One local production-verifier comparison remains environment-limited: the app's local `.env` does
+not contain the production database URL, so six storage-identity comparisons cannot run locally.
+Production PostgreSQL readiness is healthy. Do not copy production credentials into local files to
+silence that check.
+
+No implementation work is currently in flight. The next session should wait for an explicit task.
+If agent execution is tested again, create a new real QA ticket and require an observable edit,
+verification result, lifecycle receipts, and a review action. Do not reopen or reuse JOB-041.
+
+---
+
 # Next Session: 2026-08-18 Generic-Role Industry Validation
 
 _Updated 2026-08-18. Read `AGENTS.md` and follow the Session Start Protocol in

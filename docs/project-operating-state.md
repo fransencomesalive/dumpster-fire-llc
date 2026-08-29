@@ -5,6 +5,14 @@
 
 # Project Operating State
 
+> **CURRENT UPDATE, Aug 29, 2026:** JOB-041's production scan timeout is fixed, authenticated
+> production verification passed, and the ticket is closed. The QA relay now has ready Claude and
+> Codex workers that must implement and verify owner-routed fixes; real disposable acceptance passed
+> through both providers. The reusable installer copy is committed locally but has no remote. No
+> implementation task is in flight. See the top of `docs/next-session.md` and
+> `docs/current-state.md` for evidence, commit identifiers, preserved risks, and the next starting
+> point.
+
 Date: 2026-06-26
 Repo: `/Users/randallfransen/Sites/dumpster-fire-llc`
 Purpose: single control point for understanding status, choosing the next task, and preventing scope jumps.
