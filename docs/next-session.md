@@ -1,31 +1,34 @@
-# Next Session: Dec 15, 2026 scan database timeout
+# Next Session: Dec 15, 2026 scan database timeout resolved
 
-The production scan failure is corrected and authenticated-browser verified.
-Read `docs/scan-pool-timeout-2026-12-15.md` for the exact root cause and evidence:
-the ordered index is applied/valid, the deepest query takes 60.227 ms, the ordered
-10,000 candidates are unchanged, and a disposable scan persisted/rendered/reloaded
-75 matches with complete cleanup. No existing account was rescanned.
+The scan failure is corrected and production-browser verified. Read
+`docs/scan-pool-timeout-2026-12-15.md` for exact evidence: the ordered index is
+applied/valid, migration history is recorded exactly once, both page plans use
+the index with no sort, and all ten REST pages preserve the same ordered 10,000
+candidates. The approved disposable browser journey persisted/rendered/reloaded
+75 matches, then removed the QA user/profile/results. No existing account was
+rescanned. No application source or matching logic changed.
 
-Remaining work: record version `20261215000100` / `jobs_scan_pool_order` in
-production migration history, capture the additional first-page execution plan,
-and record the bookkeeping follow-through. Do not recreate the index or repeat the
-already successful disposable scan. Application code and matching are unchanged.
+Implementation `e691a3a` is on origin/main; CI run `49669699371` passed the native
+150,000-row regression and full release check (37 fixtures, typecheck, lint with
+four existing warnings, build). Its Vercel deployment
+`dpl_ABobic5mnp6seE5nxvSUiuT6vc49` is Ready/HTTP 200. Documentation follow-through
+was pushed separately; verify the final docs commit's clean Git, CI, and current
+deployment state first. No further implementation task has been selected. Wait
+for Randall's explicit scope; do not repeat the index/history/QA scan.
 
-Supabase administration belongs to personal Chrome `Randall`, not `Randall
-(BRAINS)`. The management token is invalid and tab-level browser control is
-unavailable. The pending question asks explicit permission to open Chrome's Window
-menu to select the SQL editor, or for Randall to bring that window forward. Keep
-the existing database-fix/disposable-verification approvals; do not ask again.
+Preserve separate owner-review items: Supabase's expired quota-grace warning and
+CI's 24 dependency advisories, including two critical. Neither billing changes
+nor dependency upgrades are authorized by the completed scan fix.
 
-Local full release checks stop because `pg_config` is absent. A Homebrew install
-attempt failed because its directories are not writable; do not change system
-ownership to resolve this. Use the existing CI host for native PostgreSQL checks.
-The new index harness is part of `npm run release:check`. Native PostgreSQL and
-the full release check passed in CI run `49669699371` on pushed implementation
-commit `e691a3a`. Vercel `dpl_ABobic5mnp6seE5nxvSUiuT6vc49` is Ready/HTTP 200.
-Do not redo those checks for the already tested implementation. Supabase's
-expired quota-grace warning and CI's 24 dependency advisories (two critical)
-remain separate risks; billing and dependency versions were not changed.
+For future database administration, the established login is personal Chrome
+`Randall`, not `Randall (BRAINS)`. The saved management token is invalid and
+browser tab control is unavailable. Randall explicitly approved using Chrome's
+Window menu to select the SQL editor during this task; that navigation worked.
+Do not infer that the connection is missing from a different foreground profile.
+
+Local full release checks need PostgreSQL binaries. Homebrew installation failed
+because its directories are not writable; do not change system ownership for
+this task. The native PostgreSQL regression is already verified in CI.
 
 ---
 

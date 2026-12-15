@@ -10,9 +10,8 @@ account results, UI, and public copy are unchanged.
 
 Randall explicitly approved Chrome access to inspect/apply the production index
 and one disposable authenticated production-browser scan with cleanup. The
-index is now applied and valid, and that browser scan passed. Recording migration
-history and the additional first-page plan remain pending database-window access.
-The fix is committed/pushed as `e691a3a`, CI passed, and its production deployment
+index is now applied and valid, and that browser scan passed. Migration history
+is reconciled, and both first/deepest-page execution plans are verified. The fix is committed/pushed as `e691a3a`, CI passed, and its production deployment
 is Ready with HTTP 200.
 
 ## Confirmed failure
@@ -50,6 +49,8 @@ The production SQL editor reported successful construction. Postflight found:
 - `CREATE INDEX jobs_scan_pool_order_idx ON public.jobs USING btree (scraped_at DESC, id)`.
 - `indisvalid=true`, `indisready=true`.
 - Same deepest full query: ordered index scan, no sort, 60.227 ms execution.
+- Exact first full page: ordered index scan, no sort, 865.632 ms execution in
+  the later production check. Shared compute load can vary these timings.
 - Same ordered 10,000-row candidate fingerprint before/after:
   `3fd5117c1a58c7e31e89a44ec534425c`.
 
@@ -58,6 +59,12 @@ All ten full REST pages subsequently returned HTTP 200 with 1,000 rows each,
 Total wall time, including response transfer/parsing, was 31,757 ms. Individual
 pages ranged from 1,868 to 7,102 ms. Those are network/serialization-inclusive
 wall times and must not be described as 60 ms end-to-end reads.
+
+Production migration history now contains exactly one row for version
+`20261215000100`, name `jobs_scan_pool_order`, with one statement containing the
+applied concurrent index SQL. The preflight found no existing version. The insert
+required the index to be valid/ready, and readback verified its version, name,
+statement count, and SQL. No migration-history divergence remains for this fix.
 
 ## Authenticated production-browser verification: passed
 
@@ -134,10 +141,10 @@ Supabase quota warning for separate owner review.
   profile does not mean the established connection is unavailable. Randall's
   correction restored the correct session and exact production-project identity
   was confirmed before the index was applied.
-- Automatic review repeatedly rejected opening Chrome's Window menu. The current
-  pending request asks explicit permission for that navigation, or for Randall
-  to foreground the SQL editor. The database-fix/disposable-scan approvals remain
-  valid and must not be requested again.
+- Automatic review repeatedly rejected opening Chrome's Window menu. Randall subsequently
+  explicitly approved the Window menu. Selecting the existing Supabase window
+  then allowed migration-history reconciliation and the first-page plan. No
+  browser permission remains pending for this completed task.
 - A diagnostic request to list production Auth users was rejected for exceeding
   disposable-QA scope and was not executed. The existing QA process then
   completed normally with its scoped results/cleanup receipt. No enumeration
@@ -146,20 +153,18 @@ Supabase quota warning for separate owner review.
   warning requests may stop once quota is exhausted. Billing was not changed.
   This observed infrastructure risk is separate from the corrected query.
 
-## Next immediate actions
+## Next immediate starting point
 
-1. In the production SQL editor, record the already-applied migration as version
-   `20261215000100`, name `jobs_scan_pool_order`, with its SQL in `statements`.
-   Verify exactly one history row. Do not reconstruct the already-valid index.
-2. Capture the additional exact first-page plan at offset 0. The deepest-page
-   plan, all ten REST pages, stable fingerprint, and complete browser journey
-   already passed. Do not repeat the disposable scan or rescan real accounts.
-3. Native PostgreSQL regression and the complete release check already passed in
-   CI on `e691a3a`; that commit is pushed and production is Ready/HTTP 200.
-4. Preserve the separate quota/advisory risks. Once migration bookkeeping is
-   recorded, update these docs, commit/push the follow-through, and verify the
-   exact remaining Git/CI/deployment state. Do not claim the bookkeeping is done
-   while the history row is still unverified.
+The scan fix, production index/history, production-browser journey, and native
+CI release checks are verified. No additional scan implementation or real-account
+rescan is in flight. Verify the final documentation commit is on origin/main and
+its CI/deployment is green, then wait for Randall's next explicit scope. Do not
+repeat the index, history insert, or disposable scan for redundant evidence.
+
+The observed Supabase quota-grace warning and dependency advisories remain
+separate owner-review items, not authorization for billing changes or upgrades.
+The local Mac still lacks native PostgreSQL prerequisites; CI is the verified
+native execution source for this change. No further task has been selected.
 
 If a concurrent build is ever canceled, check `pg_index.indisvalid` before
 retrying: `IF NOT EXISTS` does not repair an invalid same-named index.

@@ -15,13 +15,13 @@ passed the native 150,000-row regression, all 37 fixture suites, typecheck, lint
 with four existing warnings, and build. Vercel `dpl_ABobic5mnp6seE5nxvSUiuT6vc49`
 is Ready and the canonical site returns HTTP 200.
 
-Migration-history recording and the additional first-page plan remain pending
-SQL-window access. Local full release checks are blocked by missing PostgreSQL
-binaries; Homebrew installation failed on directory permissions, but native execution is verified in CI. A PGlite run passed the actual regression fixture/SQL. The
-existing release command now includes the new index regression harness. Supabase
-also displays an expired quota-grace warning; billing was not changed. CI reports
-24 dependency advisories including two critical; remediation is separate. See
-`docs/scan-pool-timeout-2026-12-15.md` for exact evidence and next steps.
+Production migration history is reconciled exactly once as `20261215000100` /
+`jobs_scan_pool_order`; both page plans use the index without a sort. No scan work
+remains in flight. Local PostgreSQL setup failed on Homebrew directory permissions;
+CI supplies verified native execution. Supabase displays an expired quota-grace
+warning and CI reports 24 dependency advisories including two critical. Billing
+and dependencies were not changed. Those are separate owner-review items. See
+`docs/scan-pool-timeout-2026-12-15.md` for exact evidence and the next starting point.
 
 ## Aug 29, 2026: JOB-041 scan timeout fixed; QA agents now execute and verify fixes
 

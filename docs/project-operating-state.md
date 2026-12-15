@@ -5,6 +5,14 @@
 
 # Project Operating State
 
+> **CURRENT UPDATE, Dec 15, 2026:** The scan jobs-pool database timeout is fixed.
+> The concurrent ordered index and migration history are applied/verified in
+> production; the approved disposable scan persisted/rendered/reloaded 75 matches
+> and cleaned up. Native PostgreSQL regression and the full release check passed
+> in CI on `e691a3a`. See the top of `docs/next-session.md` and
+> `docs/scan-pool-timeout-2026-12-15.md` for release evidence, separate quota/security
+> risks, and the next starting point. No further implementation task is selected.
+
 > **CURRENT UPDATE, Aug 29, 2026:** JOB-041's production scan timeout is fixed, authenticated
 > production verification passed, and the ticket is closed. The QA relay now has ready Claude and
 > Codex workers that must implement and verify owner-routed fixes; real disposable acceptance passed

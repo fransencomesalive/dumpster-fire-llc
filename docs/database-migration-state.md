@@ -5,18 +5,20 @@ database (`job-search`, ref `ngftlvlslhjsyjcbuuwv`), and where the migration-his
 bookkeeping diverges from the `supabase/migrations/` folder. Read this before running
 any `supabase db push` / `supabase migration` command against this project.
 
-## Applied Dec 15, 2026: scan pool ordered index, history recording pending
+## Applied and recorded Dec 15, 2026: scan pool ordered index
 
 `20261215000100_jobs_scan_pool_order.sql` was applied as a single standalone
 concurrent statement in the production SQL editor. `jobs_scan_pool_order_idx`
-exists on `(scraped_at DESC, id ASC)` and is valid/ready. Production execution-plan,
-stable ordered candidate fingerprint, full REST paging, and disposable authenticated
-scan verification passed. Do not recreate the index.
+exists on `(scraped_at DESC, id ASC)` and is valid/ready. Both production page
+plans, stable candidate fingerprint, full REST paging, and the disposable
+authenticated scan journey passed.
 
-Recording version `20261215000100`, name `jobs_scan_pool_order`, with the migration
-SQL in `supabase_migrations.schema_migrations` remains pending browser-window
-access. This is an explicit remaining history divergence. See
-`docs/scan-pool-timeout-2026-12-15.md` for evidence and exact continuation steps.
+Version `20261215000100`, name `jobs_scan_pool_order`, is recorded exactly once
+in `supabase_migrations.schema_migrations`, with the applied concurrent index SQL
+as its one statement. Preflight found no existing history row; postflight verified
+version, name, statement count, and SQL. There is no remaining history divergence
+for this fix. The native 150,000-row PostgreSQL harness and complete release check
+passed in CI on `e691a3a`. See `docs/scan-pool-timeout-2026-12-15.md` for evidence.
 
 ## Applied 2026-08-17: job scan run diagnostics
 
