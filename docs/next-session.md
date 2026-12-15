@@ -8,7 +8,7 @@ the ordered index is applied/valid, the deepest query takes 60.227 ms, the order
 
 Remaining work: record version `20261215000100` / `jobs_scan_pool_order` in
 production migration history, capture the additional first-page execution plan,
-and finish commit/push/CI verification. Do not recreate the index or repeat the
+and record the bookkeeping follow-through. Do not recreate the index or repeat the
 already successful disposable scan. Application code and matching are unchanged.
 
 Supabase administration belongs to personal Chrome `Randall`, not `Randall
@@ -20,8 +20,12 @@ the existing database-fix/disposable-verification approvals; do not ask again.
 Local full release checks stop because `pg_config` is absent. A Homebrew install
 attempt failed because its directories are not writable; do not change system
 ownership to resolve this. Use the existing CI host for native PostgreSQL checks.
-The new index harness is now part of `npm run release:check`. Supabase's expired
-quota-grace warning remains a separate observed service risk, with billing unchanged.
+The new index harness is part of `npm run release:check`. Native PostgreSQL and
+the full release check passed in CI run `49669699371` on pushed implementation
+commit `e691a3a`. Vercel `dpl_ABobic5mnp6seE5nxvSUiuT6vc49` is Ready/HTTP 200.
+Do not redo those checks for the already tested implementation. Supabase's
+expired quota-grace warning and CI's 24 dependency advisories (two critical)
+remain separate risks; billing and dependency versions were not changed.
 
 ---
 

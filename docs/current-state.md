@@ -10,13 +10,17 @@ seconds to 60.227 ms. All ten REST pages retain the same ordered 10,000 IDs and
 privacy boundaries. The approved disposable production-browser journey returned
 HTTP 200, persisted/rendered/reloaded 75 matches, and cleaned all disposable data.
 No real account was rescanned and no application source changed.
+Implementation `e691a3a` is pushed to `origin/main`; CI run `49669699371`
+passed the native 150,000-row regression, all 37 fixture suites, typecheck, lint
+with four existing warnings, and build. Vercel `dpl_ABobic5mnp6seE5nxvSUiuT6vc49`
+is Ready and the canonical site returns HTTP 200.
 
 Migration-history recording and the additional first-page plan remain pending
 SQL-window access. Local full release checks are blocked by missing PostgreSQL
-binaries; Homebrew installation failed on directory permissions, so use CI for
-native execution. A PGlite run passed the actual regression fixture/SQL. The
+binaries; Homebrew installation failed on directory permissions, but native execution is verified in CI. A PGlite run passed the actual regression fixture/SQL. The
 existing release command now includes the new index regression harness. Supabase
-also displays an expired quota-grace warning; billing was not changed. See
+also displays an expired quota-grace warning; billing was not changed. CI reports
+24 dependency advisories including two critical; remediation is separate. See
 `docs/scan-pool-timeout-2026-12-15.md` for exact evidence and next steps.
 
 ## Aug 29, 2026: JOB-041 scan timeout fixed; QA agents now execute and verify fixes

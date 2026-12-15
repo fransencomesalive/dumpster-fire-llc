@@ -12,7 +12,8 @@ Randall explicitly approved Chrome access to inspect/apply the production index
 and one disposable authenticated production-browser scan with cleanup. The
 index is now applied and valid, and that browser scan passed. Recording migration
 history and the additional first-page plan remain pending database-window access.
-Git commit/push and full release checks remain in progress.
+The fix is committed/pushed as `e691a3a`, CI passed, and its production deployment
+is Ready with HTTP 200.
 
 ## Confirmed failure
 
@@ -99,6 +100,28 @@ Docker is not running. A temporary embedded-server package lacked the needed
 Do not change system ownership for this task. Use the existing CI host for native
 PostgreSQL execution and the full release checks.
 
+## Release evidence
+
+Implementation commit `e691a3a829696bf7fc3c1b95a4c5cff86accaef0` was pushed to
+`origin/main`. [GitHub Actions run 49669699371](https://github.com/fransencomesalive/dumpster-fire-llc/actions/runs/49669699371)
+passed the complete `npm run release:check`. Its native PostgreSQL receipt reads
+`jobs scan pool index migration: passed (150000 rows, idempotency, private exclusion,
+identical ordered 10000 IDs/pages, ordered index plans at offsets 0/9000)`.
+All 37 fixture suites, typecheck, lint (zero errors, four existing warnings), and
+production build passed. Native regression execution is therefore verified in CI;
+the local Mac still lacks the PostgreSQL prerequisites.
+
+Vercel deployment `dpl_ABobic5mnp6seE5nxvSUiuT6vc49` is Ready and aliases the
+canonical domain, whose fresh HEAD response is HTTP 200. The earlier complete
+browser journey is pinned to the preceding deployment with identical application
+source; this commit changes only the database migration, test/release integration,
+and internal docs. No second disposable scan was run.
+
+CI dependency installation reported 24 advisories (10 moderate, 12 high, 2
+critical). Dependency remediation is outside this narrowly scoped database fix;
+no lockfile or dependency versions changed. Preserve this alongside the observed
+Supabase quota warning for separate owner review.
+
 ## Access failures, browser correction, and preserved risks
 
 - Production REST works with the established service role. The saved Supabase
@@ -131,9 +154,12 @@ PostgreSQL execution and the full release checks.
 2. Capture the additional exact first-page plan at offset 0. The deepest-page
    plan, all ten REST pages, stable fingerprint, and complete browser journey
    already passed. Do not repeat the disposable scan or rescan real accounts.
-3. Finish native PostgreSQL harness execution and `npm run release:check`.
-4. Commit/push intended changes on main, verify CI/deployment/HTTP 200, and record
-   actual hashes/results and dirty state in the current/next-session docs.
+3. Native PostgreSQL regression and the complete release check already passed in
+   CI on `e691a3a`; that commit is pushed and production is Ready/HTTP 200.
+4. Preserve the separate quota/advisory risks. Once migration bookkeeping is
+   recorded, update these docs, commit/push the follow-through, and verify the
+   exact remaining Git/CI/deployment state. Do not claim the bookkeeping is done
+   while the history row is still unverified.
 
 If a concurrent build is ever canceled, check `pg_index.indisvalid` before
 retrying: `IF NOT EXISTS` does not repair an invalid same-named index.
