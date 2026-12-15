@@ -7,7 +7,8 @@
 
 > **CURRENT UPDATE, Dec 15, 2026:** Randall authorized dependency security fixes
 > and read-only quota inspection after the scan fix. The local audit is clean,
-> compatibility checks pass, and release verification is in progress. Supabase
+> full CI release checks and production read-only smoke checks pass on `8676352`.
+> Vercel `dpl_9E6B1JS7SBsFxQMvwJ8cqeHggzca` is Ready/HTTP 200. Supabase
 > reports no overages, with database usage at 90%. Read
 > `docs/security-maintenance-2026-12-15.md` for the current status and limits.
 

@@ -5,8 +5,11 @@
 The security update is implemented locally: Next/eslint 16.5.2, Nodemailer
 10.6.7, patched transitive dependencies, and removal of the unused Blob chain.
 A fresh audit reports zero vulnerabilities. All 37 fixtures, typecheck, lint
-(zero errors, 11 documented warnings), and the production build pass. Publishing
-and full CI/deployment verification are in progress. No UI/CSS source changed.
+(zero errors, 11 documented warnings), and the production build pass. Implementation `8676352` is pushed to origin/main. CI run `49675629376` passed
+the full release check, including the native PostgreSQL regression. Vercel
+`dpl_9E6B1JS7SBsFxQMvwJ8cqeHggzca` is Ready/HTTP 200. Production read-only
+smoke checks passed on both public pages at all five required widths. No UI/CSS
+source changed. No further implementation is selected.
 Supabase has zero current overages; database usage is 90%, egress 3%. The expired
 grace-period banner is conditional, not evidence of an active quota failure.
 Read `docs/security-maintenance-2026-12-15.md` for scope, remaining visual/lint

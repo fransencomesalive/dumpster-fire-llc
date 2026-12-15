@@ -9,8 +9,8 @@ copy, matching behavior, billing settings, or retained production data is change
 - [x] Reproduce the dependency audit and identify the vulnerable dependency paths.
 - [x] Upgrade affected dependencies and verify existing application compatibility.
 - [x] Inspect the established personal Chrome Supabase organization and usage.
-- [ ] Publish to main, pass the complete CI release check, and verify deployment.
-- [ ] Record final release identifiers and the next starting point.
+- [x] Publish to main, pass the complete CI release check, and verify deployment.
+- [x] Record release identifiers and the next starting point.
 
 ## Cause and change
 
@@ -87,8 +87,24 @@ or indexes were changed. Deleting retained content or purchasing a plan requires
 an explicit owner decision. Current usage is close enough to the database limit
 to remain a capacity risk, but there is no evidence of an active quota failure.
 
-## Next starting point
+## Release evidence and next starting point
 
-Finish the pending release checks and record their exact identifiers here.
-After release, no additional implementation is selected. Preserve the separate
-lint, feedback-widget, and database-capacity follow-ups for explicit scope.
+Implementation commit `867635280eead38931e60203aae3b09127a90283` is pushed to
+`origin/main`. [CI run 49675629376](https://github.com/fransencomesalive/dumpster-fire-llc/actions/runs/49675629376)
+passed the complete release check, including native PostgreSQL execution, all
+37 fixture suites, typecheck, lint (11 warnings, zero errors), and the Next
+16.5.2 production build. Vercel deployment `dpl_9E6B1JS7SBsFxQMvwJ8cqeHggzca`
+is Ready and serves the canonical domain with HTTP 200.
+
+Production read-only smoke checks confirm home/onboarding GET 200 and signed-out
+jobs/plan GET 401. Ten production browser captures cover both pages at 320, 375,
+390, 1280, and 1440 pixels with zero page errors and no horizontal overflow.
+Mobile/desktop production captures were visually reviewed. The feedback-widget
+finding remains; no visual fix was made. Evidence is retained in the ignored
+`local-artifacts/security-qa/production-report.json` and corresponding images.
+
+No additional implementation is selected. First verify Git/CI/deployment for any
+subsequent documentation-only commit, then wait for explicit scope. Preserve the
+separate lint, feedback-widget, and database-capacity follow-ups. Do not repeat
+the index migration, disposable scan, or real-account scans. A future fresh scan
+or SMTP delivery test requires its own authorization and exact evidence.
