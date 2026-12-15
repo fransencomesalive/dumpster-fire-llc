@@ -5,6 +5,12 @@
 
 # Project Operating State
 
+> **CURRENT UPDATE, Dec 15, 2026:** Randall authorized dependency security fixes
+> and read-only quota inspection after the scan fix. The local audit is clean,
+> compatibility checks pass, and release verification is in progress. Supabase
+> reports no overages, with database usage at 90%. Read
+> `docs/security-maintenance-2026-12-15.md` for the current status and limits.
+
 > **CURRENT UPDATE, Dec 15, 2026:** The scan jobs-pool database timeout is fixed.
 > The concurrent ordered index and migration history are applied/verified in
 > production; the approved disposable scan persisted/rendered/reloaded 75 matches

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import nodemailer from "nodemailer";
 import { handleUserReplyWebhook, signApprovedReply, type ApprovedUserReply } from "../lib/qa/user-reply-webhook";
 import { buildApprovedUserReplyEmail } from "../lib/qa/user-reply-email";
 
@@ -105,6 +106,27 @@ async function main() {
   });
   assert.equal(email.message.subject, "Reply JOB-017");
   assert.equal(email.message.headers["Resend-Idempotency-Key"], `qa-reply/${payload.reply.id}`);
+
+  // Exercise Nodemailer's real compiler without creating an SMTP connection.
+  const transport = nodemailer.createTransport({ streamTransport: true, buffer: true, newline: "windows" });
+  const compiled = await transport.sendMail(email.message);
+  assert.deepEqual(compiled.envelope, {
+    from: "phred@example.com",
+    to: ["reporter@example.com"],
+  });
+  assert.ok(Buffer.isBuffer(compiled.message));
+  const formatted = compiled.message.toString("utf8").replace(/\r\n/g, "\n");
+  const separator = formatted.indexOf("\n\n");
+  assert.ok(separator > 0, "compiled mail separates headers from its text body");
+  const headers = formatted.slice(0, separator);
+  assert.match(headers, /^From: Phred <phred@example\.com>$/m);
+  assert.match(headers, /^To: reporter@example\.com$/m);
+  assert.match(headers, /^Subject: Reply JOB-017$/m);
+  assert.match(headers, /^Reply-To: support@example\.com$/m);
+  assert.ok(headers.split("\n").some((line) => (
+    line.toLowerCase() === `resend-idempotency-key: qa-reply/${payload.reply.id}`
+  )));
+  assert.equal(formatted.slice(separator + 2), `${payload.reply.body}\n`);
 
   console.log("QA user reply webhook tests passed.");
 }

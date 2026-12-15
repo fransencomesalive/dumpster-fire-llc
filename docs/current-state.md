@@ -1,5 +1,17 @@
 # Current State
 
+## Dec 15, 2026: authorized dependency security maintenance
+
+The security update is implemented locally: Next/eslint 16.5.2, Nodemailer
+10.6.7, patched transitive dependencies, and removal of the unused Blob chain.
+A fresh audit reports zero vulnerabilities. All 37 fixtures, typecheck, lint
+(zero errors, 11 documented warnings), and the production build pass. Publishing
+and full CI/deployment verification are in progress. No UI/CSS source changed.
+Supabase has zero current overages; database usage is 90%, egress 3%. The expired
+grace-period banner is conditional, not evidence of an active quota failure.
+Read `docs/security-maintenance-2026-12-15.md` for scope, remaining visual/lint
+findings, verification limits, capacity evidence, and release status.
+
 ## Dec 15, 2026: scan database timeout corrected and production-browser verified
 
 Reference `7767cca6-b9bf-4d54-b62b-05b496bfb86a` identified a PostgreSQL `57014`
@@ -19,8 +31,8 @@ Production migration history is reconciled exactly once as `20261215000100` /
 `jobs_scan_pool_order`; both page plans use the index without a sort. No scan work
 remains in flight. Local PostgreSQL setup failed on Homebrew directory permissions;
 CI supplies verified native execution. Supabase displays an expired quota-grace
-warning and CI reports 24 dependency advisories including two critical. Billing
-and dependencies were not changed. Those are separate owner-review items. See
+warning and CI reports 24 dependency advisories including two critical. Those were separate owner-review items at the end of the scan fix; Randall
+subsequently authorized the security maintenance and usage inspection above. See
 `docs/scan-pool-timeout-2026-12-15.md` for exact evidence and the next starting point.
 
 ## Aug 29, 2026: JOB-041 scan timeout fixed; QA agents now execute and verify fixes

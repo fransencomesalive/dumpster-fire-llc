@@ -1,4 +1,14 @@
-# Next Session: Dec 15, 2026 scan database timeout resolved
+# Next Session: Dec 15, 2026 security maintenance
+
+Read `docs/security-maintenance-2026-12-15.md` first for the current release
+status. Randall authorized continuing after the scan fix. Dependencies now audit
+clean locally; CI and production verification are the next step. Supabase has
+zero current overages and 90% database usage. Do not delete production data or
+change billing settings without an explicit retention or purchasing decision.
+No UI/CSS changes are included. Existing feedback-widget overlap and 11 lint
+warnings remain documented follow-ups, not silently corrected presentation work.
+
+# Prior pass: Dec 15, 2026 scan database timeout resolved
 
 The scan failure is corrected and production-browser verified. Read
 `docs/scan-pool-timeout-2026-12-15.md` for exact evidence: the ordered index is
@@ -16,9 +26,9 @@ was pushed separately; verify the final docs commit's clean Git, CI, and current
 deployment state first. No further implementation task has been selected. Wait
 for Randall's explicit scope; do not repeat the index/history/QA scan.
 
-Preserve separate owner-review items: Supabase's expired quota-grace warning and
-CI's 24 dependency advisories, including two critical. Neither billing changes
-nor dependency upgrades are authorized by the completed scan fix.
+The separate quota and dependency follow-ups were subsequently authorized by
+Randall's instruction to keep fixing. Their current state is recorded above;
+the original 24-advisory report and warning banner are historical observations.
 
 For future database administration, the established login is personal Chrome
 `Randall`, not `Randall (BRAINS)`. The saved management token is invalid and
