@@ -1,4 +1,31 @@
-# Next Session: 2026-08-29 JOB-041 and QA Execution Recovery
+# Next Session: Dec 15, 2026 scan database timeout
+
+The production scan failure is corrected and authenticated-browser verified.
+Read `docs/scan-pool-timeout-2026-12-15.md` for the exact root cause and evidence:
+the ordered index is applied/valid, the deepest query takes 60.227 ms, the ordered
+10,000 candidates are unchanged, and a disposable scan persisted/rendered/reloaded
+75 matches with complete cleanup. No existing account was rescanned.
+
+Remaining work: record version `20261215000100` / `jobs_scan_pool_order` in
+production migration history, capture the additional first-page execution plan,
+and finish commit/push/CI verification. Do not recreate the index or repeat the
+already successful disposable scan. Application code and matching are unchanged.
+
+Supabase administration belongs to personal Chrome `Randall`, not `Randall
+(BRAINS)`. The management token is invalid and tab-level browser control is
+unavailable. The pending question asks explicit permission to open Chrome's Window
+menu to select the SQL editor, or for Randall to bring that window forward. Keep
+the existing database-fix/disposable-verification approvals; do not ask again.
+
+Local full release checks stop because `pg_config` is absent. A Homebrew install
+attempt failed because its directories are not writable; do not change system
+ownership to resolve this. Use the existing CI host for native PostgreSQL checks.
+The new index harness is now part of `npm run release:check`. Supabase's expired
+quota-grace warning remains a separate observed service risk, with billing unchanged.
+
+---
+
+# Prior Session: 2026-08-29 JOB-041 and QA Execution Recovery
 
 _Updated Aug 29, 2026. Read `AGENTS.md` and follow the Session Start Protocol in
 `docs/project-operating-state.md` before taking any action._

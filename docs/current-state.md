@@ -1,5 +1,24 @@
 # Current State
 
+## Dec 15, 2026: scan database timeout corrected and production-browser verified
+
+Reference `7767cca6-b9bf-4d54-b62b-05b496bfb86a` identified a PostgreSQL `57014`
+timeout on the jobs-pool read. Production lacked the ordered index, causing a
+parallel sequential scan and disk sort. The approved concurrent index is now
+applied, valid, and ready; the same deepest full query dropped from about 5.6
+seconds to 60.227 ms. All ten REST pages retain the same ordered 10,000 IDs and
+privacy boundaries. The approved disposable production-browser journey returned
+HTTP 200, persisted/rendered/reloaded 75 matches, and cleaned all disposable data.
+No real account was rescanned and no application source changed.
+
+Migration-history recording and the additional first-page plan remain pending
+SQL-window access. Local full release checks are blocked by missing PostgreSQL
+binaries; Homebrew installation failed on directory permissions, so use CI for
+native execution. A PGlite run passed the actual regression fixture/SQL. The
+existing release command now includes the new index regression harness. Supabase
+also displays an expired quota-grace warning; billing was not changed. See
+`docs/scan-pool-timeout-2026-12-15.md` for exact evidence and next steps.
+
 ## Aug 29, 2026: JOB-041 scan timeout fixed; QA agents now execute and verify fixes
 
 JOB-041 contained two production scan attempts that exceeded the route's 60-second public runtime

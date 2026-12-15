@@ -5,6 +5,19 @@ database (`job-search`, ref `ngftlvlslhjsyjcbuuwv`), and where the migration-his
 bookkeeping diverges from the `supabase/migrations/` folder. Read this before running
 any `supabase db push` / `supabase migration` command against this project.
 
+## Applied Dec 15, 2026: scan pool ordered index, history recording pending
+
+`20261215000100_jobs_scan_pool_order.sql` was applied as a single standalone
+concurrent statement in the production SQL editor. `jobs_scan_pool_order_idx`
+exists on `(scraped_at DESC, id ASC)` and is valid/ready. Production execution-plan,
+stable ordered candidate fingerprint, full REST paging, and disposable authenticated
+scan verification passed. Do not recreate the index.
+
+Recording version `20261215000100`, name `jobs_scan_pool_order`, with the migration
+SQL in `supabase_migrations.schema_migrations` remains pending browser-window
+access. This is an explicit remaining history divergence. See
+`docs/scan-pool-timeout-2026-12-15.md` for evidence and exact continuation steps.
+
 ## Applied 2026-08-17: job scan run diagnostics
 
 `20260817000100_job_scan_run_diagnostics.sql` is applied to production and recorded exactly once

@@ -1,0 +1,142 @@
+# Scan pool timeout, Dec 15, 2026
+
+## Scope and status
+
+Randall requested `git pull` and a fix for scan error reference
+`7767cca6-b9bf-4d54-b62b-05b496bfb86a`. Main fast-forwarded to `cd236b2` with a
+clean working tree. Scope is a database index, its regression harness/release
+integration, and internal evidence docs. Application source, matching, existing
+account results, UI, and public copy are unchanged.
+
+Randall explicitly approved Chrome access to inspect/apply the production index
+and one disposable authenticated production-browser scan with cleanup. The
+index is now applied and valid, and that browser scan passed. Recording migration
+history and the additional first-page plan remain pending database-window access.
+Git commit/push and full release checks remain in progress.
+
+## Confirmed failure
+
+The canonical homepage returned HTTP 200 on deployment
+`dpl_DF3dFLD9nuZk5pWSKE9vuhrQJHPx`, commit `cd236b2`. Vercel's exact correlated
+log records `POST /api/jobs/scan`, request `bj82m-1797354600951-f68a5b8ce416`,
+at Dec 15, 2026, 10:10 AM MT. The exception is `Supabase GET jobs failed (500)`,
+PostgreSQL `57014`, `canceling statement due to statement timeout`. This differs
+from JOB-041's former platform timeout. The failed attempt did not finalize a
+new immutable scan run; the reported account's newest completed run remains
+Sep 28, 2026.
+
+The scan reads ten 1,000-row pages, ordered by `scraped_at DESC, id ASC`, up to
+10,000 jobs. It allows only shared rows and the current user's private rows.
+Before the fix, the first exact full REST page took 7,845 ms; narrower-projection
+checks at offsets 5,000/9,000 took 6,925/6,709 ms. Production SQL inventory found
+six existing jobs indexes and none supplying the scan's exact order.
+
+The exact full query at offset 9,000 used a parallel sequential scan and external
+merge sort, spilling about 29 MB per worker to disk. The top node returned in
+about 5.6 seconds. This confirms the expensive database access path rather than
+an authentication, UI, private-board, or route-duration failure.
+
+## Production correction and read-only verification
+
+`supabase/migrations/20261215000100_jobs_scan_pool_order.sql` creates
+`jobs_scan_pool_order_idx` on `(scraped_at DESC, id ASC)` concurrently. It is one
+standalone statement, executed outside a transaction so ordinary ingestion
+writes can continue. It does not change rows, privacy, matching, result caps,
+or atomic scan finalization.
+
+The production SQL editor reported successful construction. Postflight found:
+
+- `CREATE INDEX jobs_scan_pool_order_idx ON public.jobs USING btree (scraped_at DESC, id)`.
+- `indisvalid=true`, `indisready=true`.
+- Same deepest full query: ordered index scan, no sort, 60.227 ms execution.
+- Same ordered 10,000-row candidate fingerprint before/after:
+  `3fd5117c1a58c7e31e89a44ec534425c`.
+
+All ten full REST pages subsequently returned HTTP 200 with 1,000 rows each,
+10,000 unique IDs, no foreign private rows, and that identical fingerprint.
+Total wall time, including response transfer/parsing, was 31,757 ms. Individual
+pages ranged from 1,868 to 7,102 ms. Those are network/serialization-inclusive
+wall times and must not be described as 60 ms end-to-end reads.
+
+## Authenticated production-browser verification: passed
+
+The existing `npm run qa:production-scan` harness passed using a disposable
+complete profile created Dec 15, 2026, at 3:56 PM MT:
+
+- Account: `scan-browser-qa-1797375407032-ad78e5ba@example.invalid`.
+- Deployment: `dpl_DF3dFLD9nuZk5pWSKE9vuhrQJHPx`.
+- Application source: `cd236b2404291fea4acf821fab20548af04f48b8`.
+- Zero initial results. Clicking the live dashboard Run scan sent exactly one
+  `POST /api/jobs/scan`, returning HTTP 200 and 75 matches.
+- Reference: `ff654b74-ad80-45ca-91cb-f6336116b8a4`; Vercel request:
+  `sfo1::iad1::h2srb-1797375429435-5a75a609d82c`.
+- Same user: 75 persisted active results, rendered before and after reload at
+  1280 by 900. Browser console/page errors: zero.
+- Cleanup: Auth user HTTP 404, zero profiles, zero scan results.
+
+No real account was rescanned. This verifies the production scan journey with
+the corrected database path while application code remained unchanged.
+
+## Local regression coverage and release checks
+
+`scripts/test-jobs-scan-pool-index-migration.sh` seeds 150,000 mixed-owner rows
+with tied timestamps. It applies the concurrent migration twice in autocommit,
+checks valid/ready state and exact definition, compares full pages at offsets
+0/9,000 and the ordered first 10,000 IDs, verifies foreign-user exclusion, and
+requires actual ordered index plans with no sort. `package.json` adds this
+harness to the beginning of the existing release command.
+
+Two temporary PGlite PostgreSQL runs passed. The second executed the persistent
+harness's actual fixture/SQL assertions and full production projection. Both
+pages retained their rows; offsets 0/9,000 used index scans without sorts
+(1.526/6.216 ms in that local run). This is distinct from native-server shell
+execution and production verification. Syntax, explicit static-contract fallback,
+and `git diff --check` passed.
+
+The initial full local release command stopped because `pg_config` is absent.
+Docker is not running. A temporary embedded-server package lacked the needed
+`psql` client, and Homebrew installation failed because its directories are not writable.
+Do not change system ownership for this task. Use the existing CI host for native
+PostgreSQL execution and the full release checks.
+
+## Access failures, browser correction, and preserved risks
+
+- Production REST works with the established service role. The saved Supabase
+  management token returns HTTP 401; PostgREST execution-plan media is disabled
+  (HTTP 406). Neither failed attempt changed production.
+- Existing Vercel CLI login refreshed. One-/three-day runtime searches exceeded
+  retention; the default recent window found the exact error.
+- Tab-level browser control is unavailable. This project's Supabase login is in
+  personal Chrome `Randall`, not `Randall (BRAINS)`. A different foreground
+  profile does not mean the established connection is unavailable. Randall's
+  correction restored the correct session and exact production-project identity
+  was confirmed before the index was applied.
+- Automatic review repeatedly rejected opening Chrome's Window menu. The current
+  pending request asks explicit permission for that navigation, or for Randall
+  to foreground the SQL editor. The database-fix/disposable-scan approvals remain
+  valid and must not be requested again.
+- A diagnostic request to list production Auth users was rejected for exceeding
+  disposable-QA scope and was not executed. The existing QA process then
+  completed normally with its scoped results/cleanup receipt. No enumeration
+  is needed.
+- Supabase displays an expired quota-grace banner on the Free organization,
+  warning requests may stop once quota is exhausted. Billing was not changed.
+  This observed infrastructure risk is separate from the corrected query.
+
+## Next immediate actions
+
+1. In the production SQL editor, record the already-applied migration as version
+   `20261215000100`, name `jobs_scan_pool_order`, with its SQL in `statements`.
+   Verify exactly one history row. Do not reconstruct the already-valid index.
+2. Capture the additional exact first-page plan at offset 0. The deepest-page
+   plan, all ten REST pages, stable fingerprint, and complete browser journey
+   already passed. Do not repeat the disposable scan or rescan real accounts.
+3. Finish native PostgreSQL harness execution and `npm run release:check`.
+4. Commit/push intended changes on main, verify CI/deployment/HTTP 200, and record
+   actual hashes/results and dirty state in the current/next-session docs.
+
+If a concurrent build is ever canceled, check `pg_index.indisvalid` before
+retrying: `IF NOT EXISTS` does not repair an invalid same-named index.
+Rollback is `DROP INDEX CONCURRENTLY public.jobs_scan_pool_order_idx` as a single
+standalone statement. It removes only the index and restores the old slow path;
+it does not restore/change account data.
