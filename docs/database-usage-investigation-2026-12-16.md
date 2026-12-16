@@ -120,10 +120,12 @@ growth. "Not refreshed" does not mean confirmed closed or safe to delete.
 | Lever | 382 |
 | Remotive | 82 |
 | Magnit | 35 |
+| User-pasted private links | 20 |
 
 The first four source groups account for 50,724 rows, **80.3% of all jobs**.
 These counts describe accumulation, not the relative size of each provider's
-descriptions or current usefulness. Source totals cover all 63,159 jobs.
+descriptions or current usefulness. Including the separately checked `user_link` source, these totals cover all
+63,159 jobs. The automated-source subtotal is 63,139.
 
 Ignored evidence: `local-artifacts/usage-investigation/counts.json` and
 `source-counts.json`. Browser SQL inventory used PostgreSQL catalog size functions
