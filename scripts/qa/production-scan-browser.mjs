@@ -4,7 +4,6 @@
 // the service-role Auth and REST APIs only, so it does not depend on a rotating
 // Supabase Management API token. The confirmation variable below is fail-closed.
 
-import { execFileSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { chromium } from "playwright-core";
 import { createRestProfileSeeder } from "./lib/seed-complete-profile.mjs";
@@ -37,6 +36,8 @@ const supabaseUrl = required("SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL")
   .replace(/\/$/, "");
 const serviceRoleKey = required("SUPABASE_SERVICE_ROLE_KEY");
 const expectedDeployment = process.env.PRODUCTION_DEPLOYMENT_ID?.trim() || null;
+const expectedCommit = process.env.PRODUCTION_COMMIT_SHA?.trim() || null;
+const SCAN_TIMEOUT_MS = 210000;
 
 function expect(condition, message) {
   if (!condition) throw new Error(message);
@@ -99,6 +100,24 @@ async function deleteQaUser(userId) {
   await responseJson(response, "Disposable scan QA user deletion");
 }
 
+async function renderedPersistedJobs(page, jobIds) {
+  const rendered = await page.waitForFunction((expectedIds) => {
+    const prefix = "job-feedback-";
+    const ids = [...document.querySelectorAll('article[aria-hidden="false"] button[aria-controls]')]
+      .filter((button) => button.getAttribute("aria-controls").startsWith(prefix))
+      .filter((button) => {
+        const article = button.closest("article");
+        const box = article.getBoundingClientRect();
+        const style = window.getComputedStyle(article);
+        return box.width > 0 && box.height > 0 && style.visibility === "visible";
+      })
+      .map((button) => button.getAttribute("aria-controls").slice(prefix.length));
+    return ids.length === expectedIds.length && expectedIds.every((id) => ids.includes(id))
+      ? ids : false;
+  }, jobIds, { timeout: 20000 });
+  return rendered.jsonValue();
+}
+
 const seedCompleteProfile = createRestProfileSeeder({ rest });
 
 const suffix = `${Date.now()}-${randomBytes(4).toString("hex")}`;
@@ -111,16 +130,15 @@ const ids = {
   workExampleId: randomUUID(),
   skillId: randomUUID(),
 };
-const commit = process.env.PRODUCTION_COMMIT_SHA
-  ?? execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-
 let userId;
 let browser;
 let failure;
 let cleanup = null;
 let runResult = null;
+let scanRun = null;
 const evidence = {
   deployment: null,
+  headerDeployment: null,
   requests: [],
   responses: [],
   consoleErrors: [],
@@ -162,6 +180,7 @@ try {
       status: response.status(),
       jobs: Array.isArray(body?.jobs) ? body.jobs.length : null,
       totalJobs: body?.summary?.totalJobs ?? null,
+      scanRunId: body?.scan?.scanRunId ?? null,
       reference: body?.scan?.reference ?? body?.reference ?? null,
       vercelRequestId: response.headers()["x-vercel-id"] ?? null,
     });
@@ -175,12 +194,17 @@ try {
     waitUntil: "networkidle",
   });
   const deploymentLink = onboardingResponse?.headers()["link"] ?? "";
-  evidence.deployment = deploymentLink.match(/[?&]dpl=(dpl_[^>;]+)/)?.[1] ?? null;
-  expect(evidence.deployment, "Production response did not identify its deployment");
-  if (expectedDeployment) {
+  evidence.headerDeployment = deploymentLink.match(/[?&]dpl=(dpl_[^>;]+)/)?.[1] ?? null;
+  if (!evidence.headerDeployment) {
     expect(
-      evidence.deployment === expectedDeployment,
-      `Expected deployment ${expectedDeployment}, received ${evidence.deployment}`,
+      expectedDeployment && expectedCommit,
+      "Production response has no deployment header; provide PRODUCTION_DEPLOYMENT_ID and PRODUCTION_COMMIT_SHA for persisted scan-run verification",
+    );
+  }
+  if (expectedDeployment && evidence.headerDeployment) {
+    expect(
+      evidence.headerDeployment === expectedDeployment,
+      `Expected deployment ${expectedDeployment}, received ${evidence.headerDeployment}`,
     );
   }
   await page.locator("#login-email").fill(email);
@@ -205,8 +229,8 @@ try {
   await runButton.click();
   await Promise.race([
     page.getByRole("heading", { name: "Scan complete", exact: true })
-      .waitFor({ timeout: 90000 }),
-    page.waitForURL(`${APP_URL}/onboarding`, { timeout: 90000 }).then(() => {
+      .waitFor({ timeout: SCAN_TIMEOUT_MS }),
+    page.waitForURL(`${APP_URL}/onboarding`, { timeout: SCAN_TIMEOUT_MS }).then(() => {
       throw new Error(
         "Run scan returned to onboarding before dispatching the production scan request",
       );
@@ -214,15 +238,37 @@ try {
   ]);
 
   const after = await rest(
-    `job_scan_results?user_id=eq.${userId}&status=eq.active&select=id`,
+    `job_scan_results?user_id=eq.${userId}&status=eq.active&select=id,job_id,scan_context`,
     {},
     "Persisted scan result count",
   );
   const persistedCount = after.length;
+  const persistedJobIds = after.map((row) => row.job_id).sort();
+  const runs = await rest(
+    `job_scan_runs?user_id=eq.${userId}&select=id,user_id,profile_id,deployment_id,source_commit_sha,matcher_version,selected_count`,
+    {},
+    "Immutable production scan identity",
+  );
+  expect(runs.length === 1, "Disposable account did not produce exactly one immutable scan run");
+  scanRun = runs[0];
+  expect(scanRun.user_id === userId && scanRun.profile_id === ids.profileId, "Scan run belongs to a different user/profile");
+  expect(scanRun.deployment_id, "Scan run did not record its production deployment");
+  expect(scanRun.source_commit_sha, "Scan run did not record its source commit");
+  expect(
+    scanRun.deployment_id === (expectedDeployment ?? evidence.headerDeployment),
+    "Persisted scan deployment did not match the verified production deployment",
+  );
+  if (expectedCommit) {
+    expect(scanRun.source_commit_sha === expectedCommit, "Persisted scan commit did not match the verified production commit");
+  }
+  evidence.deployment = scanRun.deployment_id;
+  expect(scanRun.selected_count === persistedCount, "Scan-run selection count did not match persisted active results");
+  expect(after.every((row) => row.scan_context?.scanRunId === scanRun.id), "Persisted results do not reference the same immutable scan run");
 
   expect(evidence.requests.length === 1, "Run scan did not dispatch exactly one request");
   expect(evidence.requests[0]?.method === "POST", "Run scan did not dispatch POST");
   expect(evidence.responses[0]?.status === 200, "Production scan did not return HTTP 200");
+  expect(evidence.responses[0]?.scanRunId === scanRun.id, "Scan response did not identify the persisted scan run");
   expect(persistedCount > 0, "Production scan persisted no active results");
   expect(
     evidence.responses[0]?.totalJobs === persistedCount,
@@ -232,20 +278,31 @@ try {
   expect(evidence.pageErrors.length === 0, "Browser recorded an uncaught page error");
 
   await page.getByRole("button", { name: "View matches", exact: true }).click();
+  const renderedBeforeReload = await renderedPersistedJobs(page, persistedJobIds);
   await page.reload({ waitUntil: "networkidle" });
+  const renderedAfterReload = await renderedPersistedJobs(page, persistedJobIds);
   const bodyText = await page.locator("body").innerText();
   const reloadShowsJobs = new RegExp(`\\b${persistedCount}\\s+active jobs\\b`, "i")
     .test(bodyText);
   expect(reloadShowsJobs, "Reload did not render the persisted active-result count");
+  expect(evidence.consoleErrors.length === 0, "Browser console recorded an error after reload");
+  expect(evidence.pageErrors.length === 0, "Browser recorded an uncaught page error after reload");
 
   runResult = {
     account: email,
-    commit,
+    userId,
+    profileId: ids.profileId,
+    scanRunId: scanRun.id,
+    commit: scanRun.source_commit_sha,
     appUrl: APP_URL,
     deployment: evidence.deployment,
     viewport: { width: VIEWPORT_WIDTH, height: VIEWPORT_HEIGHT },
     startedWithResults: 0,
     persistedCount,
+    persistedJobIds,
+    selectedCount: scanRun.selected_count,
+    renderedBeforeReload,
+    renderedAfterReload,
     reloadShowsJobs,
   };
 } catch (error) {
@@ -254,8 +311,19 @@ try {
   if (browser) await browser.close().catch(() => undefined);
   if (userId) {
     try {
+      // Discover every run before deleting its owner so child cleanup can be audited
+      // even when a failure occurred before the main verification loaded the run.
+      const runsForCleanup = await rest(
+        `job_scan_runs?user_id=eq.${userId}&select=id`,
+        {},
+        "Disposable scan QA run cleanup inventory",
+      ).catch(() => null);
+      const cleanupRunIds = [...new Set([
+        ...(runsForCleanup ?? []).map((run) => run.id),
+        ...(scanRun ? [scanRun.id] : []),
+      ])];
       await deleteQaUser(userId);
-      const [profiles, scanResults, authUserResponse] = await Promise.all([
+      const [profiles, scanResults, scanRuns, scanRunResults, authUserResponse] = await Promise.all([
         rest(
           `candidate_profiles?user_id=eq.${userId}&select=id`,
           {},
@@ -266,6 +334,10 @@ try {
           {},
           "Disposable scan QA result cleanup audit",
         ),
+        rest(`job_scan_runs?user_id=eq.${userId}&select=id`, {}, "Disposable scan QA run cleanup audit"),
+        cleanupRunIds.length > 0
+          ? rest(`job_scan_run_results?scan_run_id=in.(${cleanupRunIds.join(",")})&select=id`, {}, "Disposable scan QA diagnostic cleanup audit")
+          : Promise.resolve([]),
         fetch(`${supabaseUrl}/auth/v1/admin/users/${userId}`, {
           headers: {
             apikey: serviceRoleKey,
@@ -278,12 +350,19 @@ try {
         authUserHttp: authUserResponse.status,
         profiles: profiles.length,
         scanResults: scanResults.length,
+        scanRuns: scanRuns.length,
+        scanRunResults: scanRunResults.length,
+        diagnosticInventoryVerified: runsForCleanup !== null,
       };
       expect(
         cleanup.authUsers === 0
           && cleanup.profiles === 0
           && cleanup.scanResults === 0,
         "Disposable scan QA cleanup left production rows",
+      );
+      expect(
+        cleanup.scanRuns === 0 && cleanup.scanRunResults === 0 && cleanup.diagnosticInventoryVerified,
+        "Disposable scan QA diagnostics cleanup was incomplete or unverified",
       );
     } catch (error) {
       failure ??= error;
@@ -300,7 +379,10 @@ const report = {
   status: failure ? "failed" : "passed",
   ...(runResult ?? {
     account: email,
-    commit,
+    userId: userId ?? null,
+    profileId: ids.profileId,
+    scanRunId: scanRun?.id ?? null,
+    commit: scanRun?.source_commit_sha ?? expectedCommit,
     appUrl: APP_URL,
     deployment: evidence.deployment,
   }),

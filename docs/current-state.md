@@ -1,5 +1,22 @@
 # Current State
 
+## Dec 16, 2026: current production scan confirmed; storage cause investigated
+
+The current production release `4d53193` passed a fresh authenticated disposable
+browser scan: one POST 200, 75 persisted matches and all 75 matching cards before
+and after reload, zero browser errors, complete account/profile/result/diagnostic
+cleanup. The harness now verifies identity from immutable scan metadata because
+Next 16.5.2 asset URLs omit the former deployment marker. No app/UI behavior changed.
+
+Read-only investigation measured a 436.5 MB database, of which jobs and indexes
+use 387.5 MB (88.8%). There are 63,159 jobs, including 63,139 shared postings;
+45,662 have not been refreshed in over 30 days. Daily source ingestion has no
+shared-pool retention or missing-posting reconciliation. This is shared posting
+accumulation, not heavy user scan usage. No production data or billing settings
+changed. Exact reclaimable heap/TOAST bytes remain unmeasured. See
+`docs/database-usage-investigation-2026-12-16.md` for evidence, caveats, protected
+references, and the recommended retention dry-run scope.
+
 ## Dec 15, 2026: authorized dependency security maintenance
 
 The security update is implemented locally: Next/eslint 16.5.2, Nodemailer

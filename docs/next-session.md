@@ -1,3 +1,26 @@
+# Next Session: Dec 16, 2026 production confirmed and storage investigated
+
+Read `docs/database-usage-investigation-2026-12-16.md` first. Current app commit
+`4d53193` and deployment `dpl_6MzchVcTXn8wExcrTA4AV1sgm3iM` passed a fresh
+production-browser scan: POST 200, 75 persisted/rendered/reloaded cards, matching
+immutable identity, zero browser errors, and complete disposable cleanup.
+The harness's obsolete asset-URL identity assumption was corrected; no product
+behavior/UI source changed.
+
+Jobs account for 387.5 MB of the 436.5 MB measured database. There are 63,139
+shared jobs and only 20 private jobs. About 72% of all jobs have not been
+refreshed for over 30 days. Daily collection has no shared-pool retention.
+No jobs, history, indexes, billing settings, or source configurations were changed.
+
+Next: verify Git/CI/deployment for the harness/docs commit, then review an explicit
+shared-pool lifecycle and read-only retention dry-run scope. Age is not closure.
+Protect all user references, including dismissed scan results and snapshot IDs.
+Exact deployed FK inventory, semantic duplicates, and reclaimable heap/TOAST
+bytes need further measurement before executable deletion. No cleanup, retention
+duration, or UI correction is approved. Do not repeat real-account scans.
+
+---
+
 # Next Session: Dec 15, 2026 security maintenance
 
 Read `docs/security-maintenance-2026-12-15.md` first for the current release

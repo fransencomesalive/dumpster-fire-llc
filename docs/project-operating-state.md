@@ -5,6 +5,13 @@
 
 # Project Operating State
 
+> **CURRENT UPDATE, Dec 16, 2026:** Current production scan is freshly verified
+> with 75 persisted/rendered/reloaded matches and complete disposable cleanup.
+> Read-only storage investigation found shared-pool accumulation without retention:
+> 63,139 shared jobs, with most postings unrefreshed for over 30 days. No cleanup
+> or billing change was made. Read
+> `docs/database-usage-investigation-2026-12-16.md` for exact evidence and next scope.
+
 > **CURRENT UPDATE, Dec 15, 2026:** Randall authorized dependency security fixes
 > and read-only quota inspection after the scan fix. The local audit is clean,
 > full CI release checks and production read-only smoke checks pass on `8676352`.
