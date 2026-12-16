@@ -5,6 +5,12 @@
 
 # Project Operating State
 
+> **CURRENT UPDATE, Dec 16, 2026:** Randall authorized old shared-job cleanup.
+> Production preflight identifies 40,863 unreferenced 30-day-old shared postings,
+> excluding all history, private jobs, and the current scan pool. Backup and
+> execution verification are in progress; no production deletion has occurred.
+> Read `docs/job-pool-cleanup-2026-12-16.md` before continuing.
+
 > **CURRENT UPDATE, Dec 16, 2026:** Current production scan is freshly verified
 > with 75 persisted/rendered/reloaded matches and complete disposable cleanup.
 > Read-only storage investigation found shared-pool accumulation without retention:

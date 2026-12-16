@@ -1,3 +1,23 @@
+# Active work: Dec 16, 2026 old shared-job cleanup
+
+Randall explicitly authorized dumping old jobs after the investigation. Read
+`docs/job-pool-cleanup-2026-12-16.md` before any operation. The frozen 30-day
+preflight has 40,863 deletion candidates, sorted-ID fingerprint
+`a5398a89fc1306460b094fb59502f79b`. All private/history/current-pool rows are
+protected. Production deletion has NOT occurred. Recovery export and actual
+execution-SQL fixture/native CI checks must finish first. The SQL artifact is
+intentionally unable to run until the verified backup hash and start time are
+filled; do not bypass that prerequisite. Browser permanent-deletion confirmation
+must be obtained at action time for the concrete set. No recurring retention,
+full vacuum, billing, matcher, or UI change is authorized by this pass.
+
+Current blockers and progress are in the cleanup record. Inspect ignored
+`local-artifacts/job-pool-cleanup/` and the backup manifests, not just a partial
+JSONL file. The last successful product scan evidence remains in
+`docs/database-usage-investigation-2026-12-16.md`.
+
+---
+
 # Next Session: Dec 16, 2026 production confirmed and storage investigated
 
 Read `docs/database-usage-investigation-2026-12-16.md` first. Current app commit

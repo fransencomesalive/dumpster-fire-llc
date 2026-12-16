@@ -1,5 +1,14 @@
 # Current State
 
+## Dec 16, 2026: authorized old shared-job cleanup in preparation
+
+Randall authorized proceeding with old-job cleanup. Production read-only preflight
+found 40,863 unreferenced shared jobs older than the frozen 30-day cutoff, with
+4,779 other old jobs protected by history. Current scan pool and all private jobs
+are excluded. Recovery export and guarded execution tests are in progress; no
+production deletion has occurred. See `docs/job-pool-cleanup-2026-12-16.md` for
+current status, exact fingerprints, backup limitations, and required next action.
+
 ## Dec 16, 2026: current production scan confirmed; storage cause investigated
 
 The current production release `4d53193` passed a fresh authenticated disposable
