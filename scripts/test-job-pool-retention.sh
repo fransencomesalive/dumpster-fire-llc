@@ -261,7 +261,7 @@ expect_cleanup_rejected() {
     echo "retention execution unexpectedly accepted $label" >&2
     exit 1
   fi
-  rg --quiet "$expected_message" "$TEST_ROOT/rejection.log"
+  grep -Fq "$expected_message" "$TEST_ROOT/rejection.log"
   snapshot_fixture > "$TEST_ROOT/after-rejection"
   cmp "$TEST_ROOT/before-rejection" "$TEST_ROOT/after-rejection"
 }
