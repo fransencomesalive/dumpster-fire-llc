@@ -1,20 +1,36 @@
-# Active work: Dec 16, 2026 old shared-job cleanup
+# Session closed: Dec 16, 2026, approved cleanup not executed
 
-Randall explicitly authorized dumping old jobs after the investigation. Read
-`docs/job-pool-cleanup-2026-12-16.md` before any operation. The frozen 30-day
-preflight has 40,863 deletion candidates, sorted-ID fingerprint
-`a5398a89fc1306460b094fb59502f79b`. All private/history/current-pool rows are
-protected. Production deletion has NOT occurred. Recovery export and actual
-execution-SQL fixture/native CI checks must finish first. The SQL artifact is
-intentionally unable to run until the verified backup hash and start time are
-filled; do not bypass that prerequisite. Browser permanent-deletion confirmation
-must be obtained at action time for the concrete set. No recurring retention,
-full vacuum, billing, matcher, or UI change is authorized by this pass.
+Randall requested sync and session closure. **No production deletion occurred.**
+The exact cleanup of 40,863 unreferenced shared jobs and one disposable production
+scan with cleanup afterward are already approved. Do not repeat that approval
+request unless the exact set or material risk changes.
 
-Current blockers and progress are in the cleanup record. Inspect ignored
-`local-artifacts/job-pool-cleanup/` and the backup manifests, not just a partial
-JSONL file. The last successful product scan evidence remains in
-`docs/database-usage-investigation-2026-12-16.md`.
+On a later request to resume this work:
+
+1. Run the repository Session Start Protocol and `git pull`. Read
+   `docs/job-pool-cleanup-2026-12-16.md`, including its final closure section.
+2. Check the latest Git/CI/deployment state. Cleanup code `17540a6` passed native
+   PostgreSQL and the complete release check in CI run `49834949276`.
+3. Locate and verify the recovery export and execution copy listed there. The
+   299,163,994-byte export is **local and Git-ignored**, not pushed to GitHub.
+   A different machine must receive/verify it or create a new verified export.
+4. Revalidate the frozen cutoff, 40,863 candidate IDs/fingerprint, archive ID and
+   full-row hashes, private rows, schema, history references, and current pool.
+   Do not change constants or weaken assertions solely to make execution pass.
+5. Restore the personal Chrome Supabase SQL Editor. Prior automatic approval
+   review rejected generic Chrome access after a connection reset; direct tab
+   control was unavailable. Approval is retained, but actual window access was
+   the unresolved blocker when the session ended.
+6. Execute only the validated approved artifact. Then verify preservation, measure
+   actual storage consequences, and run the approved disposable browser journey.
+
+The frozen 30-day cutoff is Nov 16, 2026, 8:18 AM MT. Candidate fingerprint:
+`a5398a89fc1306460b094fb59502f79b`. The repository SQL intentionally retains three
+null archive constants; the separately verified local copy has them filled.
+No recurring retention, full vacuum, billing, matcher, or UI change is approved.
+Physical reclaimed bytes and post-cleanup browser behavior remain NOT VERIFIED
+because the cleanup has not run. Existing 11 lint warnings and feedback-widget
+overlap are separate documented follow-ups.
 
 ---
 

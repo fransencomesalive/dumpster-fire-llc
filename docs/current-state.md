@@ -1,13 +1,26 @@
 # Current State
 
-## Dec 16, 2026: authorized old shared-job cleanup in preparation
+## Dec 16, 2026: session closure, cleanup approved and not executed
 
-Randall authorized proceeding with old-job cleanup. Production read-only preflight
-found 40,863 unreferenced shared jobs older than the frozen 30-day cutoff, with
-4,779 other old jobs protected by history. Current scan pool and all private jobs
-are excluded. Recovery export and guarded execution tests are in progress; no
-production deletion has occurred. See `docs/job-pool-cleanup-2026-12-16.md` for
-current status, exact fingerprints, backup limitations, and required next action.
+Randall requested syncing everything and closing the session before browser access
+was restored. No production rows were deleted. The app's fresh authenticated
+production scan passed earlier this session with 75 persisted/rendered/reloaded
+matches and complete disposable cleanup.
+
+The exact 40,863-row old shared-job cleanup and one disposable verification scan
+are explicitly approved. Recovery export, full-row checksum validation, PGlite
+and native PostgreSQL execution/rollback tests are complete. Code commit
+`17540a6` is pushed; CI run `49834949276` passed the full release check. Automatic
+approval review blocked generic Chrome access after the connection reset; direct
+Supabase tab access was unavailable. This is an execution-access blocker, not a
+missing deletion approval.
+
+The verified 45,642-row recovery export remains local and Git-ignored. It is not
+cross-machine Git data. Do not execute from another machine without transferring
+and verifying that export or making a fresh verified recovery export. On a later
+request to resume, start with `docs/job-pool-cleanup-2026-12-16.md`, revalidate the
+frozen set and backup, then restore the personal Chrome Supabase SQL Editor.
+Do not relax a failed checksum or schema assertion to force execution.
 
 ## Dec 16, 2026: current production scan confirmed; storage cause investigated
 

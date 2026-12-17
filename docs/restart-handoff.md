@@ -4,6 +4,23 @@
 
 # Restart Handoff — Dumpster Fire Recovery
 
+## Dec 16, 2026: session closure, approved cleanup pending
+
+Latest operational context is `docs/next-session.md` and
+`docs/job-pool-cleanup-2026-12-16.md`; the older design recovery history below is
+historical. Current production scanning passed the fresh 75-match browser journey.
+The exact old shared-job cleanup is approved but **has not executed**. Backup and
+native PostgreSQL/full release checks passed; execution was blocked by the reset
+browser connection and automatic approval review of generic Chrome access.
+
+Start any resumed cleanup with Git/CI/deployment and verified archive checks,
+then restore the established personal Chrome Supabase SQL Editor. Preserve the
+existing exact-set approval. The recovery export is local/Git-ignored; transfer
+and verify it before operating from another machine. No deletion, compaction,
+or post-cleanup production scan may be reported complete without new evidence.
+
+## Historical recovery context
+
 Date: 2026-06-26
 Repo: `/Users/randallfransen/Sites/dumpster-fire-llc`
 Status: recovery work captured in git; start every resumed session by checking the actual repository state.

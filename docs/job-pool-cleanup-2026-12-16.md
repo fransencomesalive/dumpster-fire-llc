@@ -166,3 +166,85 @@ The production transaction uses a 2-second lock acquisition timeout and a
 writes can pause during the transaction. On failure, deletion rolls back.
 Native PostgreSQL CI is the next required check before action-time approval.
 No production deletion has occurred. Physical space reclaim remains unmeasured.
+
+
+## Native CI and owner approval
+
+Native PostgreSQL and the complete release check passed on `17540a6` in
+GitHub Actions run `49834949276`. The actual 10,021-row preflight/execution
+regression passed; all 37 fixture suites, typecheck, lint (11 warnings, zero
+errors), and build passed. Dependency audit remains zero vulnerabilities.
+The preceding run on `fa2db6f` failed because `rg` was absent in CI's runner;
+the expected-error assertion now uses portable `grep -Fq`. No SQL behavior
+changed for that test portability correction.
+
+Randall explicitly replied **approved** to the exact 40,863-row deletion,
+verified recovery export, up-to-30-second write pause, and one disposable
+production scan with cleanup afterward. Do not ask for that approval again
+unless the deletion set or material risk changes.
+
+The verified execution copy is
+`local-artifacts/job-pool-cleanup/verified-execution.sql`, SHA-256
+`b9c72b2c44429f842223f8d970b69be5119bb4ebbaf26f4653ba9399255ec350`.
+Repository SQL retains null archive constants; this local copy has all three
+verified archive identities filled.
+
+On resuming for execution, CUA's kernel had reset. Automatic approval review
+rejected generic Chrome selection because it could expose an unrelated window.
+The safer browser/app inventory returned a native discovery timeout and no
+browser host; direct targeting of the known Supabase URL also reported the
+browser access host unavailable. A foreground-Supabase readiness request is
+pending. No production deletion has run. Approval is retained; the blocker is
+restoring the authorized window, not permission for another deletion scope.
+
+
+## Session closure and exact restart point
+
+Randall requested **sync everything to close this session** before browser access
+was restored. The pending foreground-window request is superseded by session
+closure. No cleanup execution was attempted and no production jobs were deleted.
+Read-only counts at the final approval check remained 63,160 total jobs, 20
+private jobs, and 45,642 old shared jobs. The deletion set remains approved but
+must be revalidated against live data before any resumed execution.
+
+Completed and preserved: original scan index repair, security dependency fixes
+(audit zero), fresh production 75-match scan confirmation, database growth
+investigation, exact protected 30/60/90-day preflight, verified recovery export,
+canonical archive full-row checksum, guarded execution artifact, independent
+review, PGlite regression, and native PostgreSQL/full CI success on `17540a6`.
+Closure changes are internal handoff/context only. The closing commit and push
+must be reported from actual Git output, not inferred from this document.
+
+NOT VERIFIED: production deletion, physical storage reclaimed, and the approved
+post-cleanup disposable browser scan. No recurring retention or VACUUM FULL was
+introduced. Other preserved follow-ups are 11 lint warnings, existing mobile
+feedback-widget overlap, exact heap/TOAST bloat, and long-term retention policy.
+
+The immediate restart sequence is:
+
+1. Pull main and verify the closing Git/CI/deployment state.
+2. Locate `local-artifacts/job-pool-cleanup/backup-1797434729499/` and verify its
+   manifest, JSONL count/owner/cutoff/order, SHA-256, and JSONB row-set checksum.
+   The verified export is local-only, not Git-synced. On another machine,
+   transfer/verify it or create a fresh complete recovery export first.
+3. Verify `local-artifacts/job-pool-cleanup/verified-execution.sql` against SHA-256
+   `b9c72b2c44429f842223f8d970b69be5119bb4ebbaf26f4653ba9399255ec350`.
+   If that local copy is missing, reconstruct only from the reviewed repository
+   template and the three verified archive values documented above; compare it
+   to the recorded hash. Never execute an unverified reconstruction.
+4. Read-only revalidate live candidate/archive/private/pool/reference/schema
+   identities. Any mismatch must be investigated. Do not force the old guards
+   through changed data. Preserve the exact-set approval while scope is unchanged.
+5. Restore the known Supabase SQL Editor in personal Chrome Randall, not BRAINS.
+   Native control follows the foreground window; direct browser host was
+   unavailable. Do not inspect unrelated windows or browser session credentials.
+6. Only after those checks, execute the approved guarded artifact and prove the
+   actual deleted count and all preservation assertions. Independently measure
+   post-delete counts and storage. Then run the approved disposable production
+   browser scan and cleanup using the current deployment/commit identity.
+
+The backup contains shared posting content and remains intentionally ignored
+alongside other local artifacts and secrets. It must not be force-added to Git
+merely to make a clean working tree or claim cross-machine backup synchronization.
+The user must be told that this recovery artifact is local-only in the closure
+report. Preserve it until cleanup and recovery-retention decisions are complete.
